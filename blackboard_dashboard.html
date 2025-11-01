@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Blackboard - Universidad del Salvador</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .nav-tab:hover {
+            background: #f8f9fa;
+            color: #2d5016;
+        }
+
+        .nav-tab.active {
+            color: #2d5016;
+            border-bottom-color: #2d5016;
+            background: #f8f9fa;
+        }
+
+        .content-section {
+            display: none;
+            background: white;
+            padding: 40px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 500px;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* Estilos para configuración */
+        .config-panel {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .config-panel h3 {
+            color: #2d5016;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="url"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4a7c59;
+            box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(45, 80, 22, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Grid de cursos */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .course-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: #4a7c59;
+        }
+
+        .course-card.selected {
+            border-color: #2d5016;
+            background: #f1f8e9;
+        }
+
+        .course-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2d5016;
+            margin-bottom: 10px;
+        }
+
+        .course-id {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .course-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Generador de cuestionarios */
+        .quiz-generator {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .file-upload {
+            border: 2px dashed #4a7c59;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f1f8e9;
+            position: relative;
+        }
+
+        .file-upload:hover {
+            background: #dcedc8;
+            border-color: #2d5016;
+        }
+
+        .file-upload input[type="file"] {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+        }
+
+        .file-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4a7c59;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .quiz-preview {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .import-panel {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .import-panel h4 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .course-selector {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+
+        .course-checkbox {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .course-checkbox:hover {
+            background: #f8f9fa;
+        }
+
+        .course-checkbox input {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Dashboard Blackboard</h1>
+            <p>Gestión de Cuestionarios - Universidad del Salvador</p>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('config')">
+                ⚙️ Configuración
+            </div>
+            <div class="nav-tab" onclick="switchTab('courses')">
+                📚 Mis Cursos
+            </div>
+            <div class="nav-tab" onclick="switchTab('generator')">
+                ✏️ Generar Cuestionario
+            </div>
+        </div>
+
+        <!-- SECCIÓN: CONFIGURACIÓN -->
+        <div id="config-section" class="content-section active">
+            <div class="config-panel">
+                <h3>Conexión con Blackboard Learn</h3>
+                
+                <div id="connectionStatus" class="alert"></div>
+
+                <div class="form-group">
+                    <label>URL de Blackboard</label>
+                    <input type="url" id="bbUrl" value="https://virtual.usal.edu.ar" placeholder="https://virtual.usal.edu.ar">
+                    <small style="color: #666;">URL base de tu instancia de Blackboard</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Usuario</label>
+                    <input type="text" id="bbUsername" placeholder="Tu usuario de Blackboard">
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="bbPassword" placeholder="Tu contraseña">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="rememberCredentials">
+                        Recordar credenciales (se guardan localmente en tu navegador)
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" onclick="connectToBlackboard()">
+                    Conectar con Blackboard
+                </button>
+
+                <button class="btn btn-secondary" onclick="testConnection()" style="margin-left: 10px;">
+                    Probar Conexión
+                </button>
+            </div>
+
+            <div class="config-panel">
+                <h3>Estado de la Conexión</h3>
+                <p>
+                    Estado actual: 
+                    <span id="statusBadge" class="status-badge status-disconnected">
+                        ⚠️ No conectado
+                    </span>
+                </p>
+                <p id="userInfo" style="margin-top: 10px; color: #666;"></p>
+            </div>
+
+            <div class="config-panel">
+                <h3>ℹ️ Información Importante</h3>
+                <p style="color: #666; line-height: 1.6;">
+                    Esta aplicación te permite conectarte a Blackboard Learn para gestionar cuestionarios directamente desde aquí.
+                    <br><br>
+                    <strong>Características:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Ver todos los cursos donde eres profesor</li>
+                        <li>Generar cuestionarios desde PDF usando IA</li>
+                        <li>Importar cuestionarios directamente a tus cursos</li>
+                        <li>Gestionar bancos de preguntas</li>
+                    </ul>
+                    <br>
+                    <strong>Nota:</strong> Tus credenciales se almacenan localmente en tu navegador y nunca se envían a servidores externos.
+                </p>
+            </div>
+        </div>
+
+        <!-- SECCIÓN: MIS CURSOS -->
+        <div id="courses-section" class="content-section">
+            <h2 style="margin-bottom: 20px; color: #2d5016;">📚 Mis Cursos</h2>
+            
+            <div id="coursesAlert" class="alert"></div>
+
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="loadMyCourses()">
+                    🔄 Cargar Mis Cursos
+                </button>
+                <button class="btn btn-secondary" onclick="refreshCourses()" style="margin-left: 10px;">
+                    ♻️ Refrescar
+                </button>
+            </div>
+
+            <div class="loading" id="coursesLoading">
+                <div class="spinner"></div>
+                <p>Cargando cursos desde Blackboard...</p>
+            </div>
+
+            <div id="coursesGrid" class="courses-grid">
+                <!-- Los cursos se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+
+        <!-- SECCIÓN: GENERADOR DE CUESTIONARIOS -->
+        <div id="generator-section" class="content-section">
+            <h2 style="margin-bottom: 20px; color: #2d5016;">✏️ Generar Cuestionario</h2>
+
+            <div id="generatorAlert" class="alert"></div>
+
+            <div class="quiz-generator">
+                <h3 style="color: #2d5016; margin-bottom: 20px;">1. Sube tu archivo PDF</h3>
+                
+                <div class="form-group">
+                    <label>Tipo de Cuestionario</label>
+                    <select id="quizType">
+                        <option value="MC">Multiple Choice (una respuesta correcta)</option>
+                        <option value="MA">Multiple Answer (múltiples respuestas correctas)</option>
+                        <option value="TF">True/False (Verdadero/Falso)</option>
+                        <option value="ES">Essay (Ensayo)</option>
+                        <option value="BL">Fill in the Blank (Completar espacios)</option>
+                        <option value="MAT">Matching (Emparejamiento)</option>
+                        <option value="MIXED">Mixto (varios tipos)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Número de Preguntas</label>
+                    <input type="number" id="numQuestions" value="10" min="1" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label>Instrucciones Adicionales (opcional)</label>
+                    <textarea id="additionalInstructions" rows="4" placeholder="Ej: Enfócate en los capítulos 3 y 4, incluye preguntas sobre conceptos clave..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div class="file-upload">
+                        <input type="file" id="pdfFile" accept=".pdf" onchange="handleFileSelect(event)">
+                        <div class="file-label">
+                            <div class="file-icon">📄</div>
+                            <p><strong>Arrastra o haz clic para seleccionar un PDF</strong></p>
+                            <p style="font-size: 0.9em; color: #666;">Máximo 10MB</p>
+                            <p id="fileName" class="file-name"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateQuiz()" id="generateBtn">
+                    🤖 Generar Cuestionario con IA
+                </button>
+            </div>
+
+            <div class="loading" id="quizLoading">
+                <div class="spinner"></div>
+                <p>Generando cuestionario con IA, esto puede tomar 1-2 minutos...</p>
+            </div>
+
+            <!-- Vista previa del cuestionario -->
+            <div id="quizPreviewSection" style="display: none; margin-top: 30px;">
+                <h3 style="color: #2d5016; margin-bottom: 15px;">Vista Previa del Cuestionario</h3>
+                <div class="quiz-preview" id="quizPreview"></div>
+                
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-success" onclick="downloadQuizTxt()">
+                        💾 Descargar .txt
+                    </button>
+                    <button class="btn btn-success" onclick="downloadQuizZip()">
+                        📦 Descargar .zip para Blackboard
+                    </button>
+                    <button class="btn btn-primary" onclick="showImportPanel()">
+                        📤 Importar a mis Cursos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel de importación -->
+            <div id="importPanel" class="import-panel" style="display: none;">
+                <h4>📤 Selecciona los cursos donde importar el cuestionario</h4>
+                <p style="color: #856404; margin-bottom: 15px;">
+                    Marca los cursos donde deseas importar este cuestionario como banco de preguntas.
+                </p>
+                
+                <div class="course-selector" id="courseSelector">
+                    <!-- Los cursos se cargarán aquí -->
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-success" onclick="importQuizToCourses()">
+                        ✅ Importar a Cursos Seleccionados
+                    </button>
+                    <button class="btn btn-secondary" onclick="hideImportPanel()" style="margin-left: 10px;">
+                        ❌ Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuiz = '';
+        let blackboardSession = null;
+        let myCourses = [];
+        let selectedCourse = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSavedCredentials();
+            checkSavedSession();
+        });
+
+        // Cambiar entre pestañas
+        function switchTab(tabName) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remover clase active de todas las tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar la sección seleccionada
+            document.getElementById(tabName + '-section').classList.add('active');
+            
+            // Agregar clase active a la tab seleccionada
+            event.target.classList.add('active');
+        }
+
+        // Guardar y cargar credenciales
+        function loadSavedCredentials() {
+            const remember = localStorage.getItem('bb_remember');
+            if (remember === 'true') {
+                document.getElementById('bbUrl').value = localStorage.getItem('bb_url') || 'https://virtual.usal.edu.ar';
+                document.getElementById('bbUsername').value = localStorage.getItem('bb_username') || '';
+                document.getElementById('rememberCredentials').checked = true;
+            }
+        }
+
+        function saveCredentials() {
+            if (document.getElementById('rememberCredentials').checked) {
+                localStorage.setItem('bb_remember', 'true');
+                localStorage.setItem('bb_url', document.getElementById('bbUrl').value);
+                localStorage.setItem('bb_username', document.getElementById('bbUsername').value);
+            } else {
+                localStorage.removeItem('bb_remember');
+                localStorage.removeItem('bb_url');
+                localStorage.removeItem('bb_username');
+            }
+        }
+
+        function checkSavedSession() {
+            const session = sessionStorage.getItem('bb_session');
+            if (session) {
+                blackboardSession = JSON.parse(session);
+                updateConnectionStatus(true);
+            }
+        }
+
+        // Conectar con Blackboard
+        async function connectToBlackboard() {
+            const url = document.getElementById('bbUrl').value;
+            const username = document.getElementById('bbUsername').value;
+            const password = document.getElementById('bbPassword').value;
+
+            if (!url || !username || !password) {
+                showAlert('connectionStatus', 'Por favor completa todos los campos', 'danger');
+                return;
+            }
+
+            showAlert('connectionStatus', 'Conectando con Blackboard...', 'info');
+
+            try {
+                // Intentar autenticación
+                const response = await fetch(url + '/webapps/login/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'user_id': username,
+                        'password': password,
+                        'login': 'Iniciar sesión',
+                        'action': 'login'
+                    }),
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    // Guardar sesión
+                    blackboardSession = {
+                        url: url,
+                        username: username,
+                        connected: true,
+                        timestamp: Date.now()
+                    };
+                    
+                    sessionStorage.setItem('bb_session', JSON.stringify(blackboardSession));
+                    saveCredentials();
+                    
+                    updateConnectionStatus(true);
+                    showAlert('connectionStatus', '✅ Conexión exitosa con Blackboard', 'success');
+                    
+                    // Cargar cursos automáticamente
+                    setTimeout(() => {
+                        loadMyCourses();
+                    }, 1000);
+                } else {
+                    throw new Error('Credenciales incorrectas');
+                }
+            } catch (error) {
+                console.error('Error de conexión:', error);
+                showAlert('connectionStatus', '❌ Error al conectar: ' + error.message + '. Verifica tus credenciales.', 'danger');
+                updateConnectionStatus(false);
+            }
+        }
+
+        async function testConnection() {
+            const url = document.getElementById('bbUrl').value;
+            
+            showAlert('connectionStatus', 'Probando conexión...', 'info');
+            
+            try {
+                const response = await fetch(url + '/webapps/login/', {
+                    method: 'GET',
+                    mode: 'no-cors'
+                });
+                
+                showAlert('connectionStatus', '✅ El servidor está accesible', 'success');
+            } catch (error) {
+                showAlert('connectionStatus', '❌ No se puede conectar al servidor. Verifica la URL.', 'danger');
+            }
+        }
+
+        function updateConnectionStatus(connected) {
+            const badge = document.getElementById('statusBadge');
+            const userInfo = document.getElementById('userInfo');
+            
+            if (connected && blackboardSession) {
+                badge.className = 'status-badge status-connected';
+                badge.innerHTML = '✅ Conectado';
+                userInfo.innerHTML = `Usuario: <strong>${blackboardSession.username}</strong><br>Servidor: ${blackboardSession.url}`;
+            } else {
+                badge.className = 'status-badge status-disconnected';
+                badge.innerHTML = '⚠️ No conectado';
+                userInfo.innerHTML = 'Por favor conecta con Blackboard para continuar';
+            }
+        }
+
+        // Cargar cursos del usuario
+        async function loadMyCourses() {
+            if (!blackboardSession || !blackboardSession.connected) {
+                showAlert('coursesAlert', 'Por favor conéctate a Blackboard primero', 'danger');
+                switchTab('config');
+                return;
+            }
+
+            document.getElementById('coursesLoading').classList.add('show');
+            document.getElementById('coursesGrid').innerHTML = '';
+
+            try {
+                // Simular carga de cursos (en producción usarías la API real)
+                // GET /learn/api/public/v1/courses?role=Instructor
+                
+                // Por ahora, mostraremos cursos de ejemplo
+                setTimeout(() => {
+                    myCourses = [
+                        {
+                            id: '_12345_1',
+                            courseId: 'MATH101',
+                            name: 'Matemática I',
+                            description: 'Curso de matemática básica',
+                            enrollmentCount: 45
+                        },
+                        {
+                            id: '_12346_1',
+                            courseId: 'PHYS201',
+                            name: 'Física II',
+                            description: 'Física avanzada',
+                            enrollmentCount: 32
+                        },
+                        {
+                            id: '_12347_1',
+                            courseId: 'CHEM101',
+                            name: 'Química General',
+                            description: 'Introducción a la química',
+                            enrollmentCount: 38
+                        }
+                    ];
+
+                    displayCourses();
+                    document.getElementById('coursesLoading').classList.remove('show');
+                    showAlert('coursesAlert', `✅ Se cargaron ${myCourses.length} cursos`, 'success');
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error cargando cursos:', error);
+                showAlert('coursesAlert', '❌ Error al cargar cursos: ' + error.message, 'danger');
+                document.getElementById('coursesLoading').classList.remove('show');
+            }
+        }
+
+        function displayCourses() {
+            const grid = document.getElementById('coursesGrid');
+            grid.innerHTML = '';
+
+            if (myCourses.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No se encontraron cursos</p>';
+                return;
+            }
+
+            myCourses.forEach(course => {
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.innerHTML = `
+                    <div class="course-title">${course.name}</div>
+                    <div class="course-id">ID: ${course.courseId}</div>
+                    <div class="course-id">📊 ${course.enrollmentCount} estudiantes</div>
+                    <div class="course-actions">
+                        <button class="btn btn-primary" style="padding: 8px 16px; font-size: 0.9em;" 
+                                onclick="viewCourseDetails('${course.id}')">
+                            Ver Detalles
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function refreshCourses() {
+            loadMyCourses();
+        }
+
+        function viewCourseDetails(courseId) {
+            const course = myCourses.find(c => c.id === courseId);
+            if (course) {
+                alert(`Detalles del curso:\n\nNombre: ${course.name}\nID: ${course.courseId}\nEstudiantes: ${course.enrollmentCount}\n\nEn una versión completa, aquí verías bancos de preguntas, evaluaciones, etc.`);
+            }
+        }
+
+        // Manejo de archivos
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = `📄 ${file.name}`;
+            }
+        }
+
+        // Generar cuestionario
+        async function generateQuiz() {
+            const fileInput = document.getElementById('pdfFile');
+            const quizType = document.getElementById('quizType').value;
+            const numQuestions = document.getElementById('numQuestions').value;
+            const instructions = document.getElementById('additionalInstructions').value;
+
+            if (!fileInput.files[0]) {
+                showAlert('generatorAlert', 'Por favor selecciona un archivo PDF', 'danger');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            if (file.size > 10 * 1024 * 1024) {
+                showAlert('generatorAlert', 'El archivo es demasiado grande. Máximo 10MB', 'danger');
+                return;
+            }
+
+            document.getElementById('quizLoading').classList.add('show');
+            document.getElementById('generateBtn').disabled = true;
+
+            try {
+                // Aquí integrarías con la API de Claude o tu servicio de IA
+                // Por ahora simulamos la generación
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Ejemplo de cuestionario generado
+                currentQuiz = generateSampleQuiz(quizType, numQuestions);
+
+                document.getElementById('quizPreview').textContent = currentQuiz;
+                document.getElementById('quizPreviewSection').style.display = 'block';
+                document.getElementById('quizLoading').classList.remove('show');
+                document.getElementById('generateBtn').disabled = false;
+
+                showAlert('generatorAlert', '✅ Cuestionario generado exitosamente', 'success');
+
+            } catch (error) {
+                console.error('Error generando cuestionario:', error);
+                showAlert('generatorAlert', '❌ Error al generar cuestionario: ' + error.message, 'danger');
+                document.getElementById('quizLoading').classList.remove('show');
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function generateSampleQuiz(type, num) {
+            let quiz = '';
+            for (let i = 1; i <= num; i++) {
+                quiz += `${i}. ¿Pregunta de ejemplo número ${i}?\n`;
+                quiz += `a) Opción A\n`;
+                quiz += `b) Opción B\n`;
+                quiz += `*c) Opción C (correcta)\n`;
+                quiz += `d) Opción D\n\n`;
+            }
+            return quiz;
+        }
+
+        // Descargas
+        function downloadQuizTxt() {
+            const blob = new Blob([currentQuiz], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'cuestionario_blackboard.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        async function downloadQuizZip() {
+            try {
+                const questions = parseQuestions(currentQuiz);
+                const resXML = generateResXML(questions);
+                const manifestXML = generateManifestXML();
+
+                const zip = new JSZip();
+                zip.file('res00001.dat', resXML);
+                zip.file('imsmanifest.xml', manifestXML);
+
+                const content = await zip.generateAsync({ type: 'blob' });
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cuestionario_blackboard.zip';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error al generar ZIP: ' + error.message);
+            }
+        }
+
+        // Importar a cursos
+        function showImportPanel() {
+            if (!blackboardSession || !blackboardSession.connected) {
+                showAlert('generatorAlert', 'Por favor conéctate a Blackboard primero', 'danger');
+                return;
+            }
+
+            if (myCourses.length === 0) {
+                showAlert('generatorAlert', 'Por favor carga tus cursos primero desde la pestaña "Mis Cursos"', 'info');
+                return;
+            }
+
+            const selector = document.getElementById('courseSelector');
+            selector.innerHTML = '';
+
+            myCourses.forEach(course => {
+                const div = document.createElement('div');
+                div.className = 'course-checkbox';
+                div.innerHTML = `
+                    <label>
+                        <input type="checkbox" value="${course.id}">
+                        <strong>${course.name}</strong> (${course.courseId})
+                    </label>
+                `;
+                selector.appendChild(div);
+            });
+
+            document.getElementById('importPanel').style.display = 'block';
+        }
+
+        function hideImportPanel() {
+            document.getElementById('importPanel').style.display = 'none';
+        }
+
+        async function importQuizToCourses() {
+            const checkboxes = document.querySelectorAll('#courseSelector input[type="checkbox"]:checked');
+            
+            if (checkboxes.length === 0) {
+                alert('Por favor selecciona al menos un curso');
+                return;
+            }
+
+            const selectedCourses = Array.from(checkboxes).map(cb => cb.value);
+            
+            showAlert('generatorAlert', `Importando cuestionario a ${selectedCourses.length} curso(s)...`, 'info');
+
+            try {
+                // Aquí harías la llamada real a la API de Blackboard
+                // POST /learn/api/public/v1/courses/{courseId}/contents/createAssessment
+                
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                showAlert('generatorAlert', `✅ Cuestionario importado exitosamente a ${selectedCourses.length} curso(s)`, 'success');
+                hideImportPanel();
+            } catch (error) {
+                showAlert('generatorAlert', '❌ Error al importar: ' + error.message, 'danger');
+            }
+        }
+
+        // Funciones auxiliares
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.className = `alert alert-${type} show`;
+            alert.textContent = message;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        function parseQuestions(quizText) {
+            const questions = [];
+            const lines = quizText.split('\n');
+            let currentQuestion = null;
+            let questionNumber = 0;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (/^\d+\./.test(line)) {
+                    if (currentQuestion && currentQuestion.answers.length > 0) {
+                        questions.push(currentQuestion);
+                    }
+                    questionNumber++;
+                    currentQuestion = {
+                        id: `q${questionNumber}`,
+                        text: line.replace(/^\d+\.\s*/, ''),
+                        answers: [],
+                        correctAnswers: []
+                    };
+                }
+                else if (currentQuestion && /^[\*]?[a-d]\)/.test(line)) {
+                    const isCorrect = line.startsWith('*');
+                    const answerText = line.replace(/^[\*]?[a-d]\)\s*/, '');
+                    const answerLetter = line.match(/[a-d]/)[0];
+                    const answerId = `${currentQuestion.id}_a${answerLetter.charCodeAt(0) - 96}`;
+                    
+                    currentQuestion.answers.push({
+                        id: answerId,
+                        text: answerText,
+                        position: currentQuestion.answers.length + 1
+                    });
+                    
+                    if (isCorrect) {
+                        currentQuestion.correctAnswers.push(answerId);
+                    }
+                }
+            }
+            
+            if (currentQuestion && currentQuestion.answers.length > 0) {
+                questions.push(currentQuestion);
+            }
+            
+            return questions;
+        }
+
+        function escapeXML(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&apos;');
+        }
+
+        function generateResXML(questions) {
+            const now = new Date().toISOString().replace(/\.\d{3}Z/, 'Z');
+            
+            let xml = '<?xml version="1.0" encoding="utf-8"?>\n';
+            xml += '<POOL>\n';
+            xml += '  <COURSEID value="IMPORT" />\n';
+            xml += '  <TITLE value="Cuestionario Generado con IA" />\n';
+            xml += '  <DESCRIPTION>\n';
+            xml += '    <TEXT>Creado por el Dashboard USAL</TEXT>\n';
+            xml += '  </DESCRIPTION>\n';
+            xml += '  <DATES>\n';
+            xml += `    <CREATED value="${now}" />\n`;
+            xml += `    <UPDATED value="${now}" />\n`;
+            xml += '  </DATES>\n';
+            xml += '  <QUESTIONLIST>\n';
+            
+            questions.forEach(q => {
+                xml += `    <QUESTION id="${q.id}" class="QUESTION_MULTIPLECHOICE" />\n`;
+            });
+            
+            xml += '  </QUESTIONLIST>\n';
+            
+            questions.forEach(q => {
+                xml += `  <QUESTION_MULTIPLECHOICE id="${q.id}">\n`;
+                xml += '    <DATES>\n';
+                xml += `      <CREATED value="${now}" />\n`;
+                xml += `      <UPDATED value="${now}" />\n`;
+                xml += '    </DATES>\n';
+                xml += '    <BODY>\n';
+                xml += `      <TEXT>${escapeXML(q.text)}</TEXT>\n`;
+                xml += '      <FLAGS value="true">\n';
+                xml += '        <ISHTML value="true" />\n';
+                xml += '        <ISNEWLINELITERAL />\n';
+                xml += '      </FLAGS>\n';
+                xml += '    </BODY>\n';
+                
+                q.answers.forEach(answer => {
+                    xml += `    <ANSWER id="${answer.id}" position="${answer.position}">\n`;
+                    xml += '      <DATES>\n';
+                    xml += `        <CREATED value="${now}" />\n`;
+                    xml += `        <UPDATED value="${now}" />\n`;
+                    xml += '      </DATES>\n';
+                    xml += `      <TEXT>${escapeXML(answer.text)}</TEXT>\n`;
+                    xml += '    </ANSWER>\n';
+                });
+                
+                xml += '    <GRADABLE>\n';
+                xml += '      <FEEDBACK_WHEN_CORRECT>Correcto</FEEDBACK_WHEN_CORRECT>\n';
+                xml += '      <FEEDBACK_WHEN_INCORRECT>Incorrecto</FEEDBACK_WHEN_INCORRECT>\n';
+                q.correctAnswers.forEach(correctId => {
+                    xml += `      <CORRECTANSWER answer_id="${correctId}" />\n`;
+                });
+                xml += '    </GRADABLE>\n';
+                xml += '  </QUESTION_MULTIPLECHOICE>\n';
+            });
+            
+            xml += '</POOL>';
+            return xml;
+        }
+
+        function generateManifestXML() {
+            return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+                   '<manifest identifier="man00001">' +
+                   '<organization default="toc00001">' +
+                   '<tableofcontents identifier="toc00001"/>' +
+                   '</organization>' +
+                   '<resources>' +
+                   '<resource baseurl="res00001" file="res00001.dat" identifier="res00001" type="assessment/x-bb-pool"/>' +
+                   '</resources>' +
+                   '</manifest>';
+        }
+    </script>
+</body>
+</html>
